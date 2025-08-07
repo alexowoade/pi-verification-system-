@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pi Verification System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        
+        :root {
+            --pi-primary: #f59e0b;
+            --pi-secondary: #f97316;
+            --secondary: #10b981;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --darker: #0f172a;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --gray: #94a3b8;
+            --card-shadow: 0 6px 25px rgba(0, 0, 0, 0.15);
+            --transition: all 0.3s ease;
+            --header-height: 60px;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+            color: var(--light);
+            min-height: 100vh;
+            padding-top: var(--header-height);
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* App Header */
+        .app-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--header-height);
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+            border-bottom: 1px solid rgba(245, 158, 11, 0.2);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--pi-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+            box-shadow: 0 3px 10px rgba(245, 158, 11, 0.4);
+        }
+        
+        .app-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--pi-primary), var(--pi-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .app-actions {
+            margin-left: auto;
+            display: flex;
+            gap: 15px;
+        }
+        
+        .install-btn {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--pi-primary);
+            border: none;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+        
+        .install-btn:hover {
+            background: var(--pi-primary);
+            color: white;
+        }
+        
+        .wallet-btn {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--secondary);
+            border: none;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+        
+        .wallet-btn:hover {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Tab Navigation */
+        .tabs {
+            display: flex;
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 15px;
+            padding: 5px;
+            margin-bottom: 25px;
+        }
+        
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            border: none;
+            border-radius: 12px;
+            color: var(--light);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .tab-btn.active {
+            background: var(--pi-primary);
+            box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3);
+        }
+        
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Cards */
+        .card {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(245, 158, 11, 0.15);
+        }
+        
+        .card-title {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: var(--pi-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #e2e8f0;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: 2px solid rgba(245, 158, 11, 0.2);
+            background: rgba(30, 41, 59, 0.6);
+            color: var(--light);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--pi-primary);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+        }
+        
+        button.primary {
+            background: var(--pi-primary);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+        }
+        
+        button.primary:hover {
+            background: var(--pi-secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(249, 115, 22, 0.4);
+        }
+        
+        /* Verification Results */
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        
+        .success {
+            background: rgba(16, 185, 129, 0.15);
+            border: 2px solid var(--secondary);
+            color: var(--secondary);
+        }
+        
+        .error {
+            background: rgba(239, 68, 68, 0.15);
+            border: 2px solid var(--danger);
+            color: var(--danger);
+        }
+        
+        .warning {
+            background: rgba(245, 158, 11, 0.15);
+            border: 2px solid var(--warning);
+            color: var(--warning);
+        }
+        
+        /* Rewards */
+        .reward-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            animation: bounce 1s ease;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-20px);}
+            60% {transform: translateY(-10px);}
+        }
+        
+        .pi-coin {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--pi-primary), var(--pi-secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: white;
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+        }
+        
+        .reward-amount {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--pi-primary), var(--pi-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        /* History */
+        .history-container {
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 5px;
+        }
+        
+        .history-item {
+            padding: 15px;
+            border-radius: 12px;
+            background: rgba(30, 41, 59, 0.4);
+            margin-bottom: 10px;
+            display: flex;
+            gap: 15px;
+            transition: var(--transition);
+        }
+        
+        .history-item:hover {
+            background: rgba(30, 41, 59, 0.6);
+            transform: translateX(5px);
+        }
+        
+        .history-icon {
+            font-size: 1.5rem;
+            color: var(--pi-primary);
+        }
+        
+        .history-content {
+            flex: 1;
+        }
+        
+        .history-type {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .history-reward {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--pi-primary);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            display: inline-block;
+            margin-top: 5px;
+        }
+        
+        .history-reward.negative {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+        
+        /* Footer */
+        .app-footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--gray);
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* QR Scanner */
+        .qr-container {
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .qr-scanner {
+            width: 100%;
+            max-width: 300px;
+            height: 300px;
+            background: rgba(30, 41, 59, 0.6);
+            border: 2px dashed var(--pi-primary);
+            border-radius: 12px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .qr-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(0deg, rgba(15, 23, 42, 0.5) 0%, rgba(15, 23, 42, 0.8) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .qr-scanner.active .qr-overlay {
+            display: none;
+        }
+        
+        .qr-preview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .qr-viewfinder {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border: 3px solid var(--pi-primary);
+            border-radius: 8px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+        }
+        
+        .qr-result {
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 8px;
+            word-break: break-all;
+        }
+        
+        /* Video Verification */
+        .video-verification {
+            margin: 25px 0;
+        }
+        
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%; /* 16:9 Aspect Ratio */
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        
+        .video-placeholder {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 15px;
+            color: var(--pi-primary);
+        }
+        
+        .video-preview {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .verification-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 12px;
+        }
+        
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--gray);
+        }
+        
+        .status-indicator.verified {
+            background: var(--secondary);
+            box-shadow: 0 0 8px var(--secondary);
+        }
+        
+        .status-indicator.pending {
+            background: var(--warning);
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .status-indicator.invalid {
+            background: var(--danger);
+        }
+        
+        /* Verification Toggles */
+        .verification-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .verification-tab {
+            flex: 1;
+            padding: 12px;
+            background: rgba(30, 41, 59, 0.5);
+            border: none;
+            border-radius: 12px;
+            color: var(--light);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+        
+        .verification-tab.active {
+            background: var(--pi-primary);
+        }
+        
+        /* Platform Selection */
+        .platform-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .platform-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px;
+            background: rgba(30, 41, 59, 0.5);
+            border: none;
+            border-radius: 12px;
+            color: var(--light);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .platform-btn.active {
+            background: var(--pi-primary);
+            box-shadow: 0 3px 10px rgba(245, 158, 11, 0.3);
+        }
+        
+        .platform-icon {
+            font-size: 1.2rem;
+        }
+        
+        /* Verification Steps */
+        .verification-steps {
+            display: flex;
+            justify-content: space-between;
+            margin: 30px 0;
+            position: relative;
+        }
+        
+        .verification-steps::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: rgba(245, 158, 11, 0.3);
+            z-index: 1;
+        }
+        
+        .step {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            width: 25%;
+        }
+        
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(30, 41, 59, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-bottom: 10px;
+            border: 2px solid var(--pi-primary);
+            color: var(--pi-primary);
+        }
+        
+        .step.active .step-number {
+            background: var(--pi-primary);
+            color: white;
+        }
+        
+        .step.completed .step-number {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+        }
+        
+        .step-label {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+        
+        .step.active .step-label {
+            color: var(--light);
+        }
+        
+        /* Stats Section */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .stat-card {
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            transition: var(--transition);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--card-shadow);
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 10px 0;
+            background: linear-gradient(to right, var(--pi-primary), var(--pi-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .stat-label {
+            color: var(--gray);
+        }
+        
+        /* Wallet Section */
+        .wallet-balance {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .balance-amount {
+            font-size: 4rem;
+            font-weight: 700;
+            margin: 20px 0;
+            background: linear-gradient(to right, var(--pi-primary), var(--pi-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .wallet-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .action-btn {
+            padding: 15px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: var(--transition);
+        }
+        
+        .send-btn {
+            background: var(--pi-primary);
+            color: white;
+        }
+        
+        .receive-btn {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .qr-address {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .qr-code {
+            width: 150px;
+            height: 150px;
+            background: white;
+            margin: 0 auto;
+            padding: 10px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            color: black;
+        }
+        
+        .address-text {
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 8px;
+            word-break: break-all;
+            font-family: monospace;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .app-title {
+                font-size: 1.2rem;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .platform-selector {
+                flex-direction: column;
+            }
+            
+            .verification-steps {
+                flex-wrap: wrap;
+                gap: 20px;
+            }
+            
+            .step {
+                width: 45%;
+            }
+            
+            .wallet-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .app-header {
+                padding: 0 10px;
+            }
+            
+            .install-btn span, .wallet-btn span {
+                display: none;
+            }
+            
+            .card {
+                padding: 15px;
+            }
+            
+            .verification-steps {
+                gap: 10px;
+            }
+            
+            .step {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- App Header -->
+    <header class="app-header">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <h1 class="app-title">Pi Verification System</h1>
+        </div>
+        <div class="app-actions">
+            <button class="wallet-btn" id="walletButton">
+                <i class="fas fa-wallet"></i>
+                <span>Wallet: 115 π</span>
+            </button>
+            <button id="installButton" class="install-btn">
+                <i class="fas fa-download"></i>
+                <span>Install</span>
+            </button>
+        </div>
+    </header>
+    
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Stats Section -->
+        <div class="stats-container">
+            <div class="stat-card">
+                <i class="fas fa-qrcode fa-2x" style="color: var(--pi-primary);"></i>
+                <div class="stat-value">12,589</div>
+                <div class="stat-label">Products Verified</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-video fa-2x" style="color: var(--pi-primary);"></i>
+                <div class="stat-value">8,742</div>
+                <div class="stat-label">Content Protected</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-coins fa-2x" style="color: var(--pi-primary);"></i>
+                <div class="stat-value">2.4M π</div>
+                <div class="stat-label">Rewards Distributed</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-users fa-2x" style="color: var(--pi-primary);"></i>
+                <div class="stat-value">56,321</div>
+                <div class="stat-label">Active Users</div>
+            </div>
+        </div>
+        
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="product">
+                <i class="fas fa-qrcode"></i> Product Verification
+            </button>
+            <button class="tab-btn" data-tab="content">
+                <i class="fas fa-video"></i> Digital Content
+            </button>
+            <button class="tab-btn" data-tab="wallet">
+                <i class="fas fa-wallet"></i> Pi Wallet
+            </button>
+        </div>
+        
+        <!-- Product Verification Tab -->
+        <div class="tab-content active" id="product-tab">
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-qrcode"></i> Verify Product Authenticity
+                </h2>
+                
+                <!-- Verification Type Tabs -->
+                <div class="verification-tabs">
+                    <button class="verification-tab active" data-type="qr">QR Code</button>
+                    <button class="verification-tab" data-type="manual">Manual Entry</button>
+                </div>
+                
+                <!-- QR Scanner -->
+                <div id="qr-verification">
+                    <div class="qr-container">
+                        <div class="qr-scanner" id="qrScanner">
+                            <div class="qr-overlay">
+                                <i class="fas fa-camera fa-3x" style="color: var(--pi-primary);"></i>
+                                <p>Scan Product QR Code</p>
+                                <button class="primary" id="startScanBtn">
+                                    <i class="fas fa-play"></i> Start Scanner
+                                </button>
+                            </div>
+                            <div class="qr-viewfinder"></div>
+                            <video class="qr-preview" id="qrPreview"></video>
+                        </div>
+                        <div class="qr-result" id="qrResult">
+                            No QR code detected
+                        </div>
+                    </div>
+                    
+                    <button class="primary" id="verify-qr-btn" disabled>
+                        <i class="fas fa-check"></i> Verify Product
+                    </button>
+                </div>
+                
+                <!-- Manual Entry -->
+                <div id="manual-verification" style="display: none;">
+                    <div class="form-group">
+                        <label for="product-code"><i class="fas fa-barcode"></i> Product Code</label>
+                        <input type="text" id="product-code" placeholder="Enter product code">
+                    </div>
+                    
+                    <button class="primary" id="verify-product-btn">
+                        <i class="fas fa-check"></i> Verify Product
+                    </button>
+                </div>
+                
+                <div class="result warning" id="verification-result">
+                    Scan or enter product code to verify authenticity
+                </div>
+                
+                <div class="reward-container" id="reward-container" style="display: none;">
+                    <div class="pi-coin">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <div class="reward-amount">+10 π</div>
+                    <p style="text-align: center; margin-top: 10px;">
+                        Your Pi reward has been added to your wallet
+                    </p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-history"></i> Recent Product Verifications
+                </h2>
+                
+                <div class="history-container">
+                    <div class="history-item">
+                        <div class="history-icon">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <div class="history-content">
+                            <div class="history-type">Product Verification</div>
+                            <div>P1-ABC2-3DEF</div>
+                            <div class="history-reward">+10 π</div>
+                            <div style="font-size: 0.85rem; color: var(--gray);">Today at 10:30 AM</div>
+                        </div>
+                    </div>
+                    
+                    <div class="history-item">
+                        <div class="history-icon">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <div class="history-content">
+                            <div class="history-type">Product Verification</div>
+                            <div>P1-GHI4-5JKL</div>
+                            <div class="history-reward">+10 π</div>
+                            <div style="font-size: 0.85rem; color: var(--gray);">Yesterday at 3:45 PM</div>
+                        </div>
+                    </div>
+                    
+                    <div class="history-item">
+                        <div class="history-icon">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <div class="history-content">
+                            <div class="history-type">Product Verification</div>
+                            <div>P1-MN6O-7PQR</div>
+                            <div class="history-reward">+10 π</div>
+                            <div style="font-size: 0.85rem; color: var(--gray);">2 days ago</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Digital Content Verification Tab -->
+        <div class="tab-content" id="content-tab">
+            <!-- Verification Steps -->
+            <div class="verification-steps">
+                <div class="step active">
+                    <div class="step-number">1</div>
+                    <div class="step-label">Select Platform</div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-label">Enter URL</div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-label">Verify</div>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-label">Complete</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-video"></i> Digital Content Verification
+                </h2>
+                
+                <p style="margin-bottom: 20px; color: var(--gray);">
+                    Protect your original content by verifying ownership on popular platforms.
+                </p>
+                
+                <div class="video-verification">
+                    <!-- Platform Selection -->
+                    <div class="form-group">
+                        <label><i class="fas fa-globe"></i> Select Platform</label>
+                        <div class="platform-selector">
+                            <button class="platform-btn active" data-platform="youtube">
+                                <i class="fab fa-youtube platform-icon"></i> YouTube
+                            </button>
+                            <button class="platform-btn" data-platform="vimeo">
+                                <i class="fab fa-vimeo-v platform-icon"></i> Vimeo
+                            </button>
+                            <button class="platform-btn" data-platform="instagram">
+                                <i class="fab fa-instagram platform-icon"></i> Instagram
+                            </button>
+                            <button class="platform-btn" data-platform="tiktok">
+                                <i class="fab fa-tiktok platform-icon"></i> TikTok
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- URL Input -->
+                    <div class="form-group">
+                        <label for="video-url"><i class="fas fa-link"></i> Content URL</label>
+                        <input type="url" id="video-url" placeholder="Enter the full URL of your content">
+                    </div>
+                    
+                    <!-- Video Preview -->
+                    <div class="form-group">
+                        <label><i class="fas fa-eye"></i> Content Preview</label>
+                        <div class="video-container">
+                            <div class="video-placeholder" id="videoPlaceholder">
+                                <i class="fas fa-video fa-3x"></i>
+                                <p>Enter a valid content URL to preview</p>
+                            </div>
+                            <iframe class="video-preview" id="videoPreview" frameborder="0" allowfullscreen style="display: none;"></iframe>
+                        </div>
+                    </div>
+                    
+                    <!-- Verification Status -->
+                    <div class="verification-status">
+                        <div class="status-indicator" id="videoStatus"></div>
+                        <span id="videoStatusText">Enter content URL to begin verification</span>
+                    </div>
+                    
+                    <!-- Verify Button -->
+                    <button class="primary" id="verify-video-btn">
+                        <i class="fas fa-check-circle"></i> Verify Content Ownership
+                    </button>
+                    
+                    <!-- Verification Result -->
+                    <div class="result warning" id="content-verification-result">
+                        Verification not started
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-history"></i> Recent Content Verifications
+                </h2>
+                
+                <div class="history-container">
+                    <div class="history-item">
+                        <div class="history-icon">
+                            <i class="fab fa-youtube" style="color: #FF0000;"></i>
+                        </div>
+                        <div class="history-content">
+                            <div class="history-type">YouTube Video</div>
+                            <div>How to Build a Blockchain App</div>
+                            <div class="history-reward">+25 π</div>
+                            <div style="font-size: 0.85rem; color: var(--gray);">Today at 09:15 AM</div>
+                        </div>
+                    </div>
+                    
+                    <div class="history-item">
+                        <div class="history-icon">
+                            <i class="fab fa-tiktok" style="color: #69C9D0;"></i>
+                        </div>
+                        <div class="history-content">
+                            <div class="history-type">TikTok Video</div>
+                            <div>Pi Network Explained in 60s</div>
+                            <div class="history-reward">+15 π</div>
+                            <div style="font-size: 0.85rem; color: var(--gray);">Yesterday at 02:30 PM</div>
+                        </div>
+                    </div>
+                    
+                    <div class="history-item">
+                        <div class="history-icon">
+                            <i class="fab fa-instagram" style="color: #E1306C;"></i>
+                        </div>
+                        <div class="history-content">
+                            <div class="history-type">Instagram Reel</div>
+                            <div>Blockchain Art Showcase</div>
+                            <div class="history-reward">+20 π</div>
+                            <div style="font-size: 0.85rem; color: var(--gray);">2 days ago</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Wallet Tab -->
+        <div class="tab-content" id="wallet-tab">
+            <div class="card">
+                <div class="wallet-balance">
+                    <div class="pi-coin" style="margin: 0 auto;">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <div class="balance-amount">115 π</div>
+                    <p style="color: var(--gray);">Available Balance</p>
+                </div>
+                
+                <div class="wallet-actions">
+                    <button class="action-btn send-btn" id="sendPiBtn">
+                        <i class="fas fa-paper-plane"></i> Send Pi
+                    </button>
+                    <button class="action-btn receive-btn" id="receivePiBtn">
+                        <i class="fas fa-qrcode"></i> Receive Pi
+                    </button>
+                </div>
+                
+                <div id="sendSection" style="display: none;">
+                    <div class="form-group">
+                        <label for="recipient"><i class="fas fa-user"></i> Recipient Address</label>
+                        <input type="text" id="recipient" placeholder="Enter Pi wallet address">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="amount"><i class="fas fa-coins"></i> Amount (π)</label>
+                        <input type="number" id="amount" placeholder="Enter amount to send">
+                    </div>
+                    
+                    <button class="primary" id="confirmSendBtn">
+                        <i class="fas fa-paper-plane"></i> Send Payment
+                    </button>
+                </div>
+                
+                <div id="receiveSection" style="display: none;">
+                    <div class="qr-address">
+                        <div class="qr-code">
+                            <i class="fas fa-qrcode"></i>
+                        </div>
+                        <div class="address-text">
+                            GDH5Y7J8K9L0M1N2O3P4Q5R6S7T8U9V0W1X2Y3Z4
+                        </div>
+                        <p style="margin-top: 15px; color: var(--gray);">
+                            Share this address to receive Pi payments
+                        </p>
+                    </div>
+                </div>
+                
+                <h2 class="card-title" style="margin-top: 30px;">
+                    <i class="fas fa-exchange-alt"></i> Recent Transactions
+                </h2>
+                
+                <div class="history-container">
+                    <div class="history-item">
+                        <div class="history-icon">
+                            <i class="fas fa-arrow-up" style="color: var(--danger);"></i>
+                        </div>
+                        <div class="history-content">
+                            <div class="history-type">Sent Pi</div>
+                            <div>To: John Doe (GDH5...Y3Z4)</div>
+                            <div class="history-reward negative">-20 π</div>
+                            <div style="font-size: 0.85rem; color: var(--gray);">Today at 09:15 AM</div>
+                        </div>
+                    </div>
+                    
+                    <div class="history-item">
+                        <div class="history-icon">
+                            <i class="fas fa-arrow-down" style="color: var(--secondary);"></i>
+                        </div>
+                        <div class="history-content">
+                            <div class="history-type">Received Pi</div>
+                            <div>From: Jane Smith (AB12...CD34)</div>
+                            <div class="history-reward">+15 π</div>
+                            <div style="font-size: 0.85rem; color: var(--gray);">Yesterday at 02:30 PM</div>
+                        </div>
+                    </div>
+                    
+                    <div class="history-item">
+                        <div class="history-icon">
+                            <i class="fas fa-coins" style="color: var(--pi-primary);"></i>
+                        </div>
+                        <div class="history-content">
+                            <div class="history-type">Verification Reward</div>
+                            <div>Product: P1-ABC2-3DEF</div>
+                            <div class="history-reward">+10 π</div>
+                            <div style="font-size: 0.85rem; color: var(--gray);">Yesterday at 10:30 AM</div>
+                        </div>
+                    </div>
+                    
+                    <div class="history-item">
+                        <div class="history-icon">
+                            <i class="fab fa-youtube" style="color: #FF0000;"></i>
+                        </div>
+                        <div class="history-content">
+                            <div class="history-type">Content Reward</div>
+                            <div>Video: How to Build a Blockchain App</div>
+                            <div class="history-reward">+25 π</div>
+                            <div style="font-size: 0.85rem; color: var(--gray);">2 days ago</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="app-footer">
+        Pi Verification System &copy; 2025 | Secure your products and content on the blockchain
+    </footer>
+
+    <script>
+        // Initialize wallet balance
+        let walletBalance = 115;
+        
+        // Update wallet display
+        function updateWalletDisplay() {
+            document.querySelector('.balance-amount').textContent = walletBalance + ' π';
+            document.querySelector('#walletButton span').textContent = 'Wallet: ' + walletBalance + ' π';
+        }
+        
+        // Tab navigation
+        document.querySelectorAll('.tab-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                // Remove active from all buttons
+                document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+                // Add active to clicked
+                this.classList.add('active');
+                
+                // Hide all tab contents
+                document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+                
+                // Show the target tab
+                const tabId = this.getAttribute('data-tab');
+                document.getElementById(`${tabId}-tab`).classList.add('active');
+                
+                // Hide send/receive sections when switching tabs
+                document.getElementById('sendSection').style.display = 'none';
+                document.getElementById('receiveSection').style.display = 'none';
+            });
+        });
+        
+        // Product verification type tabs
+        document.querySelectorAll('.verification-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Remove active from all tabs
+                document.querySelectorAll('.verification-tab').forEach(t => t.classList.remove('active'));
+                // Add active to clicked
+                this.classList.add('active');
+                
+                const type = this.getAttribute('data-type');
+                if(type === 'qr') {
+                    document.getElementById('qr-verification').style.display = 'block';
+                    document.getElementById('manual-verification').style.display = 'none';
+                } else {
+                    document.getElementById('qr-verification').style.display = 'none';
+                    document.getElementById('manual-verification').style.display = 'block';
+                }
+            });
+        });
+        
+        // QR Scanner functionality
+        const qrScanner = document.getElementById('qrScanner');
+        const qrResult = document.getElementById('qrResult');
+        const startScanBtn = document.getElementById('startScanBtn');
+        const verifyQrBtn = document.getElementById('verify-qr-btn');
+        
+        startScanBtn.addEventListener('click', function() {
+            qrScanner.classList.add('active');
+            qrResult.textContent = 'Scanning...';
+            
+            // Simulate QR scanning
+            setTimeout(() => {
+                const productCode = 'P1-QR' + Math.floor(1000 + Math.random() * 9000);
+                qrResult.innerHTML = `<strong>Scanned Code:</strong> ${productCode}`;
+                verifyQrBtn.disabled = false;
+                verifyQrBtn.innerHTML = '<i class="fas fa-check"></i> Verify ' + productCode;
+            }, 2000);
+        });
+        
+        // QR Verification
+        verifyQrBtn.addEventListener('click', function() {
+            const resultDiv = document.getElementById('verification-result');
+            resultDiv.textContent = "Verifying product...";
+            resultDiv.className = "result warning";
+            
+            setTimeout(() => {
+                resultDiv.textContent = "Product verified successfully!";
+                resultDiv.className = "result success";
+                
+                // Show reward
+                document.getElementById('reward-container').style.display = 'flex';
+                
+                // Add to wallet
+                walletBalance += 10;
+                updateWalletDisplay();
+                
+                // Add to history
+                const historyContainer = document.querySelector('#product-tab .history-container');
+                const newItem = document.createElement('div');
+                newItem.className = 'history-item';
+                newItem.innerHTML = `
+                    <div class="history-icon">
+                        <i class="fas fa-box"></i>
+                    </div>
+                    <div class="history-content">
+                        <div class="history-type">Product Verification</div>
+                        <div>${qrResult.textContent.split(': ')[1]}</div>
+                        <div class="history-reward">+10 π</div>
+                        <div style="font-size: 0.85rem; color: var(--gray);">Just now</div>
+                    </div>
+                `;
+                historyContainer.insertBefore(newItem, historyContainer.firstChild);
+                
+                // Add to wallet history
+                const walletHistory = document.querySelector('#wallet-tab .history-container');
+                const walletItem = document.createElement('div');
+                walletItem.className = 'history-item';
+                walletItem.innerHTML = `
+                    <div class="history-icon">
+                        <i class="fas fa-coins" style="color: var(--pi-primary);"></i>
+                    </div>
+                    <div class="history-content">
+                        <div class="history-type">Verification Reward</div>
+                        <div>Product: ${qrResult.textContent.split(': ')[1]}</div>
+                        <div class="history-reward">+10 π</div>
+                        <div style="font-size: 0.85rem; color: var(--gray);">Just now</div>
+                    </div>
+                `;
+                walletHistory.insertBefore(walletItem, walletHistory.firstChild);
+            }, 1500);
+        });
+        
+        // Manual Verification
+        const verifyProductBtn = document.getElementById('verify-product-btn');
+        
+        verifyProductBtn.addEventListener('click', function() {
+            const productCode = document.getElementById('product-code').value;
+            const resultDiv = document.getElementById('verification-result');
+            
+            if(!productCode) {
+                resultDiv.textContent = "Please enter a product code";
+                resultDiv.className = "result error";
+                return;
+            }
+            
+            resultDiv.textContent = "Verifying product...";
+            resultDiv.className = "result warning";
+            
+            setTimeout(() => {
+                resultDiv.textContent = "Product verified successfully!";
+                resultDiv.className = "result success";
+                
+                // Show reward
+                document.getElementById('reward-container').style.display = 'flex';
+                
+                // Add to wallet
+                walletBalance += 10;
+                updateWalletDisplay();
+                
+                // Add to history
+                const historyContainer = document.querySelector('#product-tab .history-container');
+                const newItem = document.createElement('div');
+                newItem.className = 'history-item';
+                newItem.innerHTML = `
+                    <div class="history-icon">
+                        <i class="fas fa-box"></i>
+                    </div>
+                    <div class="history-content">
+                        <div class="history-type">Product Verification</div>
+                        <div>${productCode}</div>
+                        <div class="history-reward">+10 π</div>
+                        <div style="font-size: 0.85rem; color: var(--gray);">Just now</div>
+                    </div>
+                `;
+                historyContainer.insertBefore(newItem, historyContainer.firstChild);
+                
+                // Add to wallet history
+                const walletHistory = document.querySelector('#wallet-tab .history-container');
+                const walletItem = document.createElement('div');
+                walletItem.className = 'history-item';
+                walletItem.innerHTML = `
+                    <div class="history-icon">
+                        <i class="fas fa-coins" style="color: var(--pi-primary);"></i>
+                    </div>
+                    <div class="history-content">
+                        <div class="history-type">Verification Reward</div>
+                        <div>Product: ${productCode}</div>
+                        <div class="history-reward">+10 π</div>
+                        <div style="font-size: 0.85rem; color: var(--gray);">Just now</div>
+                    </div>
+                `;
+                walletHistory.insertBefore(walletItem, walletHistory.firstChild);
+            }, 1500);
+        });
+        
+        // Digital Content Verification
+        
+        // Platform selection
+        document.querySelectorAll('.platform-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.platform-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                document.getElementById('videoStatusText').textContent = `Selected ${this.textContent.trim()} - Enter content URL`;
+                document.getElementById('videoPreview').style.display = 'none';
+                document.getElementById('videoPlaceholder').style.display = 'flex';
+                document.getElementById('videoStatus').className = 'status-indicator';
+                
+                // Update step UI
+                document.querySelectorAll('.step')[0].classList.add('active');
+                document.querySelectorAll('.step')[1].classList.remove('active');
+            });
+        });
+        
+        // Video URL input handler
+        const videoUrlInput = document.getElementById('video-url');
+        const videoPreview = document.getElementById('videoPreview');
+        const videoPlaceholder = document.getElementById('videoPlaceholder');
+        const videoStatus = document.getElementById('videoStatus');
+        const videoStatusText = document.getElementById('videoStatusText');
+        const verifyVideoBtn = document.getElementById('verify-video-btn');
+        const contentVerificationResult = document.getElementById('content-verification-result');
+        
+        videoUrlInput.addEventListener('input', function() {
+            const url = this.value.trim();
+            if (!url) {
+                videoPreview.style.display = 'none';
+                videoPlaceholder.style.display = 'flex';
+                videoStatusText.textContent = "Enter content URL to begin verification";
+                videoStatus.className = 'status-indicator';
+                return;
+            }
+            
+            // Validate URL format
+            if (!isValidUrl(url)) {
+                videoStatus.className = 'status-indicator invalid';
+                videoStatusText.textContent = "Invalid URL format";
+                return;
+            }
+            
+            // Show loading state
+            videoStatus.className = 'status-indicator pending';
+            videoStatusText.textContent = "Loading preview...";
+            
+            // Simulate loading delay
+            setTimeout(() => {
+                const platform = document.querySelector('.platform-btn.active').dataset.platform;
+                
+                // Generate embed URL based on platform
+                let embedUrl = '';
+                switch(platform) {
+                    case 'youtube':
+                        embedUrl = generateYouTubeEmbed(url);
+                        break;
+                    case 'vimeo':
+                        embedUrl = generateVimeoEmbed(url);
+                        break;
+                    case 'instagram':
+                        embedUrl = generateInstagramEmbed(url);
+                        break;
+                    case 'tiktok':
+                        embedUrl = generateTikTokEmbed(url);
+                        break;
+                }
+                
+                if (embedUrl) {
+                    videoPreview.src = embedUrl;
+                    videoPreview.style.display = 'block';
+                    videoPlaceholder.style.display = 'none';
+                    videoStatus.className = 'status-indicator';
+                    videoStatusText.textContent = "Preview loaded. Ready for verification";
+                    
+                    // Update step UI
+                    document.querySelectorAll('.step')[1].classList.add('active');
+                } else {
+                    videoStatus.className = 'status-indicator invalid';
+                    videoStatusText.textContent = "Unsupported URL for selected platform";
+                }
+            }, 1500);
+        });
+        
+        // URL validation function
+        function isValidUrl(url) {
+            try {
+                new URL(url);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+        
+        // Platform embed generators
+        function generateYouTubeEmbed(url) {
+            // Extract video ID from various YouTube URL formats
+            const regExp = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#&?]*).*/;
+            const match = url.match(regExp);
+            const videoId = (match && match[7].length === 11) ? match[7] : null;
+            
+            if (videoId) {
+                return `https://www.youtube.com/embed/${videoId}`;
+            }
+            return null;
+        }
+        
+        function generateVimeoEmbed(url) {
+            const regExp = /https?:\/\/(?:www\.|player\.)?vimeo.com\/(?:channels\/(?:\w+\/)?|groups\/([^\/]*)\/videos\/|album\/(\d+)\/video\/|video\/|)(\d+)(?:$|\/|\?)/;
+            const match = url.match(regExp);
+            const videoId = match ? match[3] : null;
+            
+            if (videoId) {
+                return `https://player.vimeo.com/video/${videoId}`;
+            }
+            return null;
+        }
+        
+        function generateInstagramEmbed(url) {
+            // Instagram doesn't have a simple embed solution
+            // We'll show a placeholder for this demo
+            return null;
+        }
+        
+        function generateTikTokEmbed(url) {
+            // TikTok doesn't have a simple embed solution
+            // We'll show a placeholder for this demo
+            return null;
+        }
+        
+        // Verification process
+        verifyVideoBtn.addEventListener('click', function() {
+            const url = videoUrlInput.value.trim();
+            if (!url) {
+                contentVerificationResult.textContent = "Please enter a content URL";
+                contentVerificationResult.className = "result error";
+                return;
+            }
+            
+            // Show verifying status
+            videoStatus.className = 'status-indicator pending';
+            videoStatusText.textContent = "Verifying ownership on blockchain...";
+            contentVerificationResult.textContent = "Verifying content ownership...";
+            contentVerificationResult.className = "result warning";
+            
+            // Simulate blockchain verification process
+            setTimeout(() => {
+                const isVerified = Math.random() > 0.2; // 80% success rate
+                
+                if (isVerified) {
+                    videoStatus.className = 'status-indicator verified';
+                    videoStatusText.textContent = "Ownership verified!";
+                    contentVerificationResult.textContent = "Content ownership verified successfully! Your content is now protected on the blockchain.";
+                    contentVerificationResult.className = "result success";
+                    
+                    // Update step UI
+                    document.querySelectorAll('.step')[2].classList.add('active', 'completed');
+                    document.querySelectorAll('.step')[3].classList.add('active');
+                    
+                    // Add to wallet
+                    const rewardAmount = 25;
+                    walletBalance += rewardAmount;
+                    updateWalletDisplay();
+                    
+                    // Add to history
+                    const historyContainer = document.querySelector('#content-tab .history-container');
+                    const platform = document.querySelector('.platform-btn.active').dataset.platform;
+                    const platformIcon = platform === 'youtube' ? 'fab fa-youtube' : 
+                                       platform === 'vimeo' ? 'fab fa-vimeo-v' : 
+                                       platform === 'instagram' ? 'fab fa-instagram' : 
+                                       'fab fa-tiktok';
+                    const platformColor = platform === 'youtube' ? '#FF0000' : 
+                                       platform === 'vimeo' ? '#1AB7EA' : 
+                                       platform === 'instagram' ? '#E1306C' : 
+                                       '#69C9D0';
+                    
+                    const newItem = document.createElement('div');
+                    newItem.className = 'history-item';
+                    newItem.innerHTML = `
+                        <div class="history-icon" style="color: ${platformColor}">
+                            <i class="${platformIcon}"></i>
+                        </div>
+                        <div class="history-content">
+                            <div class="history-type">${platform.charAt(0).toUpperCase() + platform.slice(1)} Content</div>
+                            <div>${url.substring(0, 30)}...</div>
+                            <div class="history-reward">+${rewardAmount} π</div>
+                            <div style="font-size: 0.85rem; color: var(--gray);">Just now</div>
+                        </div>
+                    `;
+                    historyContainer.insertBefore(newItem, historyContainer.firstChild);
+                    
+                    // Add to wallet history
+                    const walletHistory = document.querySelector('#wallet-tab .history-container');
+                    const walletItem = document.createElement('div');
+                    walletItem.className = 'history-item';
+                    walletItem.innerHTML = `
+                        <div class="history-icon" style="color: ${platformColor}">
+                            <i class="${platformIcon}"></i>
+                        </div>
+                        <div class="history-content">
+                            <div class="history-type">Content Reward</div>
+                            <div>${platform.charAt(0).toUpperCase() + platform.slice(1)}: ${url.substring(0, 30)}...</div>
+                            <div class="history-reward">+${rewardAmount} π</div>
+                            <div style="font-size: 0.85rem; color: var(--gray);">Just now</div>
+                        </div>
+                    `;
+                    walletHistory.insertBefore(walletItem, walletHistory.firstChild);
+                    
+                    // Show reward animation
+                    showReward(rewardAmount);
+                } else {
+                    videoStatus.className = 'status-indicator invalid';
+                    videoStatusText.textContent = "Ownership not verified";
+                    contentVerificationResult.textContent = "Unable to verify ownership. This content may already be registered to another creator.";
+                    contentVerificationResult.className = "result error";
+                }
+            }, 3000);
+        });
+        
+        // Show reward animation
+        function showReward(amount) {
+            const reward = document.createElement('div');
+            reward.className = 'reward-container';
+            reward.innerHTML = `
+                <div class="pi-coin">
+                    <i class="fas fa-coins"></i>
+                </div>
+                <div class="reward-amount">+${amount} π</div>
+                <p style="text-align: center; margin-top: 10px;">
+                    Your Pi reward has been added to your wallet
+                </p>
+            `;
+            
+            contentVerificationResult.parentNode.insertBefore(reward, contentVerificationResult.nextSibling);
+        }
+        
+        // Wallet functionality
+        const sendPiBtn = document.getElementById('sendPiBtn');
+        const receivePiBtn = document.getElementById('receivePiBtn');
+        const sendSection = document.getElementById('sendSection');
+        const receiveSection = document.getElementById('receiveSection');
+        const confirmSendBtn = document.getElementById('confirmSendBtn');
+        
+        sendPiBtn.addEventListener('click', function() {
+            sendSection.style.display = 'block';
+            receiveSection.style.display = 'none';
+        });
+        
+        receivePiBtn.addEventListener('click', function() {
+            receiveSection.style.display = 'block';
+            sendSection.style.display = 'none';
+        });
+        
+        confirmSendBtn.addEventListener('click', function() {
+            const recipient = document.getElementById('recipient').value;
+            const amount = parseFloat(document.getElementById('amount').value);
+            
+            if (!recipient) {
+                alert('Please enter a recipient address');
+                return;
+            }
+            
+            if (!amount || amount <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+            
+            if (amount > walletBalance) {
+                alert('Insufficient balance');
+                return;
+            }
+            
+            // Update wallet balance
+            walletBalance -= amount;
+            updateWalletDisplay();
+            
+            // Add transaction to history
+            const walletHistory = document.querySelector('#wallet-tab .history-container');
+            const newItem = document.createElement('div');
+            newItem.className = 'history-item';
+            newItem.innerHTML = `
+                <div class="history-icon">
+                    <i class="fas fa-arrow-up" style="color: var(--danger);"></i>
+                </div>
+                <div class="history-content">
+                    <div class="history-type">Sent Pi</div>
+                    <div>To: ${recipient.substring(0, 6)}...${recipient.substring(recipient.length-4)}</div>
+                    <div class="history-reward negative">-${amount} π</div>
+                    <div style="font-size: 0.85rem; color: var(--gray);">Just now</div>
+                </div>
+            `;
+            walletHistory.insertBefore(newItem, walletHistory.firstChild);
+            
+            // Reset form
+            document.getElementById('recipient').value = '';
+            document.getElementById('amount').value = '';
+            sendSection.style.display = 'none';
+            
+            alert(`Successfully sent ${amount} π to ${recipient}`);
+        });
+        
+        // Install functionality
+        let deferredPrompt;
+        const installButton = document.getElementById('installButton');
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installButton.style.display = 'block';
+        });
+        
+        installButton.addEventListener('click', () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(choice => {
+                    if (choice.outcome === 'accepted') {
+                        console.log('User accepted install');
+                    } else {
+                        console.log('User declined install');
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        });
+    </script>
+</body>
+</html>
